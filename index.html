@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InsightForge FX • Live Currency Intelligence</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@500;600&display=swap');
+        
+        body { font-family: 'Inter', system-ui, sans-serif; }
+        .font-display { font-family: 'Space Grotesk', 'Inter', sans-serif; font-weight: 600; }
+        .finance-card { transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s; }
+        .finance-card:hover { transform: translateY(-4px); box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.15); }
+        .signal-badge { font-size: 0.7rem; padding: 0.15rem 0.6rem; font-weight: 700; letter-spacing: 0.3px; }
+        .modal { animation: modalPop 0.2s ease forwards; }
+        @keyframes modalPop { from { opacity: 0; transform: scale(0.96) translateY(8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+        .analysis-bullet { position: relative; padding-left: 1.1rem; }
+        .analysis-bullet:before { content: "→"; position: absolute; left: 0; color: #10b981; font-weight: 700; }
+        .live-dot { animation: pulse 2s infinite; }
+        .recommendation-box { background: linear-gradient(145deg, #052e16, #064e3b); border: 1px solid #166534; }
+        .rate-value { font-variant-numeric: tabular-nums; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-200">
+    <!-- NAVBAR -->
+    <nav class="bg-slate-900 border-b border-slate-800 sticky top-0 z-50">
+        <div class="max-w-screen-xl mx-auto px-4 sm:px-6">
+            <div class="flex items-center justify-between h-14">
+                <div class="flex items-center gap-x-2.5">
+                    <div class="w-8 h-8 bg-emerald-600 rounded-lg flex items-center justify-center">
+                        <i class="fa-solid fa-chart-line text-white text-sm"></i>
+                    </div>
+                    <div>
+                        <span class="font-display text-xl tracking-tighter">InsightForge</span>
+                        <span class="font-display text-xl tracking-tighter text-emerald-500">FX</span>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center gap-x-6 text-sm">
+                    <a href="#markets" class="text-slate-300 hover:text-white font-medium">Markets</a>
+                    <a href="#simulator" class="text-slate-300 hover:text-white font-medium">Simulator</a>
+                    <a href="#learn" class="text-slate-300 hover:text-white font-medium">Learn</a>
+                </div>
+                <div class="flex items-center gap-x-3">
+                    <div class="hidden sm:flex items-center gap-x-1.5 text-xs bg-slate-900 border border-slate-700 px-2.5 py-1 rounded-full">
+                        <div class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></div>
+                        <span class="text-emerald-400 font-medium">Live</span>
+                    </div>
+                    <div class="text-right hidden sm:block">
+                        <div class="text-xs font-medium">Adrian</div>
+                        <div class="text-[10px] text-slate-500">Cape Town</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <div class="max-w-screen-xl mx-auto px-4 sm:px-6 pt-8 pb-6">
+        <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-y-4">
+            <div>
+                <div class="inline-flex items-center gap-x-2 bg-slate-900 border border-slate-800 rounded-full px-3 py-1 mb-3">
+                    <span class="text-emerald-400 text-[10px] font-semibold tracking-widest uppercase">12 Focus Pairs • Live Data + Economic Models</span>
+                </div>
+                <h1 class="font-display text-4xl sm:text-5xl font-semibold tracking-tighter leading-none">
+                    Focused FX Intelligence
+                </h1>
+                <p class="mt-3 max-w-lg text-slate-400 text-sm sm:text-base">
+                    Live analysis for USDCNY, USDBRL, USDCOP, USDHKD, MXNJPY, GBPZAR, GBPSGD, AUDDKK, AUDHUF, USDCAD, USDCNH & USDJPY.
+                </p>
+            </div>
+            <div class="flex gap-x-6 text-sm">
+                <div>
+                    <div class="text-emerald-400 text-[10px] font-medium tracking-widest">PAIRS</div>
+                    <div class="font-semibold text-2xl">12</div>
+                </div>
+                <div>
+                    <div class="text-emerald-400 text-[10px] font-medium tracking-widest">UPDATED</div>
+                    <div class="font-medium text-lg" id="last-updated">—</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DISCLAIMER -->
+    <div class="max-w-screen-xl mx-auto px-4 sm:px-6">
+        <div class="bg-amber-950/50 border border-amber-900/60 text-amber-200/90 text-xs px-4 py-2.5 rounded-xl flex items-start gap-x-2.5">
+            <i class="fa-solid fa-exclamation-triangle mt-0.5 text-amber-400"></i>
+            <div>
+                <span class="font-semibold">Educational demo only.</span> Not financial advice. High risk of loss in FX trading. Data illustrative + live where available.
+            </div>
+        </div>
+    </div>
+
+    <!-- MARKETS -->
+    <div id="markets" class="max-w-screen-xl mx-auto px-4 sm:px-6 pt-8">
+        <div class="flex items-end justify-between mb-5">
+            <div>
+                <h2 class="font-display text-xl font-semibold tracking-tight">Focus Pairs</h2>
+                <p class="text-slate-400 text-xs mt-0.5">USDCNY • USDBRL • USDCOP • USDHKD • MXNJPY • GBPZAR • GBPSGD • AUDDKK • AUDHUF • USDCAD • USDCNH • USDJPY</p>
+            </div>
+            <button onclick="refreshAllData()" class="flex items-center gap-x-1.5 text-xs font-medium bg-slate-900 hover:bg-slate-800 border border-slate-700 px-3 h-8 rounded-xl">
+                <i class="fa-solid fa-sync fa-sm"></i> Refresh
+            </button>
+        </div>
+
+        <!-- Top Signals -->
+        <div class="mb-5 bg-slate-900 border border-slate-800 rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-3">
+                <div class="font-semibold text-sm flex items-center gap-x-2">
+                    <i class="fa-solid fa-bolt text-emerald-400"></i>
+                    <span>Top Signals</span>
+                </div>
+                <span class="text-[10px] text-slate-500">Rate differentials + momentum</span>
+            </div>
+            <div id="top-signals" class="grid grid-cols-2 md:grid-cols-4 gap-2"></div>
+        </div>
+
+        <!-- Cards -->
+        <div id="pair-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3"></div>
+    </div>
+
+    <!-- SIMULATOR -->
+    <div id="simulator" class="max-w-screen-xl mx-auto px-4 sm:px-6 pt-12">
+        <div class="flex items-end justify-between mb-5">
+            <div>
+                <h2 class="font-display text-xl font-semibold tracking-tight">Trading Simulator</h2>
+                <p class="text-slate-400 text-xs">Practice with live-updating prices. Demo only.</p>
+            </div>
+            <div class="text-[10px] px-2.5 py-1 bg-slate-900 border border-slate-700 rounded-full text-emerald-400 font-medium">Demo Mode</div>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5">
+                <div class="mb-4">
+                    <label class="text-[10px] font-medium text-slate-400 tracking-wider">SELECT PAIR</label>
+                    <select id="pair-select" onchange="selectPair()" 
+                            class="mt-1 w-full bg-slate-950 border border-slate-700 text-white rounded-xl px-3 h-11 text-sm font-medium focus:outline-none focus:border-emerald-600">
+                    </select>
+                </div>
+
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 mb-4">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <div id="sim-pair-name" class="font-semibold text-lg">USD / JPY</div>
+                            <div class="text-emerald-400 text-[10px] font-medium">LIVE UPDATING</div>
+                        </div>
+                        <div class="text-right">
+                            <div id="sim-current-price" class="font-mono text-3xl font-semibold tracking-tighter rate-value">162.35</div>
+                            <div id="sim-price-change" class="text-emerald-400 text-xs font-medium flex items-center justify-end gap-x-1">
+                                <i class="fa-solid fa-arrow-up text-[10px]"></i> <span>+0.35%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="text-[10px] font-medium text-slate-400">AMOUNT</label>
+                            <input id="trade-amount" type="number" value="10000" 
+                                   class="mt-1 bg-slate-950 border border-slate-700 w-full rounded-xl px-3 h-10 text-sm font-medium">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-medium text-slate-400">LEVERAGE</label>
+                            <div class="flex items-center gap-x-2 mt-1">
+                                <input type="range" id="leverage-slider" min="1" max="10" step="1" value="1" 
+                                       class="flex-1 accent-emerald-500" oninput="updateLeverageLabel()">
+                                <span id="leverage-value" class="font-mono text-sm font-semibold w-7">1x</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex gap-x-2">
+                        <button onclick="executeTrade('buy')"
+                                class="flex-1 h-11 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-xl flex items-center justify-center gap-x-1.5 text-sm">
+                            <i class="fa-solid fa-arrow-up"></i> BUY
+                        </button>
+                        <button onclick="executeTrade('sell')"
+                                class="flex-1 h-11 bg-rose-600 hover:bg-rose-500 text-white font-semibold rounded-xl flex items-center justify-center gap-x-1.5 text-sm">
+                            <i class="fa-solid fa-arrow-down"></i> SELL
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-7 space-y-4">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="font-semibold text-sm flex items-center gap-x-2">
+                            <i class="fa-solid fa-robot text-emerald-400"></i>
+                            <span>AI Signal • <span id="signal-pair"></span></span>
+                        </div>
+                        <div id="signal-badge" class="px-3 py-0.5 text-[10px] font-bold rounded-full"></div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-3 text-xs mb-2">
+                        <div>
+                            <div class="text-slate-400">Bias</div>
+                            <div id="signal-bias" class="font-semibold"></div>
+                        </div>
+                        <div>
+                            <div class="text-slate-400">Entry</div>
+                            <div id="signal-entry" class="font-mono font-semibold"></div>
+                        </div>
+                        <div>
+                            <div class="text-slate-400">Levels</div>
+                            <div id="signal-levels" class="font-mono text-[10px]"></div>
+                        </div>
+                    </div>
+                    <div id="signal-reason" class="text-xs text-slate-300"></div>
+                </div>
+
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-semibold text-sm">Open Positions <span class="text-emerald-400 text-[10px]">(Demo)</span></span>
+                        <button onclick="closeAllPositions()" class="text-[10px] text-rose-400 hover:text-rose-300">Close All</button>
+                    </div>
+                    <div id="positions-container">
+                        <table class="w-full text-xs">
+                            <thead>
+                                <tr class="text-slate-400 border-b border-slate-700">
+                                    <th class="py-1.5 text-left font-medium">Pair</th>
+                                    <th class="py-1.5 text-left font-medium">Side</th>
+                                    <th class="py-1.5 text-right font-medium">Entry</th>
+                                    <th class="py-1.5 text-right font-medium">Current</th>
+                                    <th class="py-1.5 text-right font-medium">P&L</th>
+                                    <th class="py-1.5 w-6"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="positions-body"></tbody>
+                        </table>
+                        <div id="no-positions" class="text-center py-5 text-[11px] text-slate-500">No open positions. Place a trade above.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- LEARN -->
+    <div id="learn" class="max-w-screen-xl mx-auto px-4 sm:px-6 pt-12 pb-10">
+        <h2 class="font-display text-xl font-semibold tracking-tight mb-5">Knowledge Base</h2>
+        <div class="grid md:grid-cols-3 gap-3">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+                <div class="font-semibold text-sm mb-2">Why these pairs?</div>
+                <ul class="text-xs text-slate-300 space-y-1.5">
+                    <li class="analysis-bullet">USD crosses with emerging Asia & LatAm (CNY, BRL, COP, HKD, CNH)</li>
+                    <li class="analysis-bullet">Crosses involving GBP, AUD, MXN for diversification</li>
+                    <li class="analysis-bullet">High interest rate differentials (ZAR, HUF, BRL)</li>
+                </ul>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+                <div class="font-semibold text-sm mb-2">How signals work</div>
+                <div class="text-xs text-slate-300 space-y-1">
+                    <div>• Interest rate differential (carry)</div>
+                    <div>• Short-term momentum (24h change)</div>
+                    <div>• Emerging market risk premium</div>
+                    <div>• Safe-haven flows (JPY, HKD)</div>
+                </div>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+                <div class="font-semibold text-sm mb-2">Risk rules</div>
+                <ul class="text-xs text-slate-300 space-y-1.5">
+                    <li class="analysis-bullet">Risk ≤ 1–2% of capital per trade</li>
+                    <li class="analysis-bullet">Always define stop-loss levels</li>
+                    <li class="analysis-bullet">Avoid high leverage on EM pairs</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <footer class="border-t border-slate-800 py-5">
+        <div class="max-w-screen-xl mx-auto px-4 sm:px-6 text-[11px] text-slate-500 flex flex-col sm:flex-row sm:justify-between gap-y-1">
+            <div>Frankfurter API (supported pairs) • Illustrative rates for others • Educational only</div>
+            <div>© InsightForge FX 2026 • Cape Town</div>
+        </div>
+    </footer>
+
+    <!-- MODAL -->
+    <div id="deep-dive-modal" onclick="if(event.target.id==='deep-dive-modal')closeModal()" 
+         class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-[60] flex items-center justify-center p-3">
+        <div onclick="event.stopImmediatePropagation()" class="modal bg-slate-900 border border-slate-700 w-full max-w-3xl rounded-2xl overflow-hidden">
+            <div class="px-5 pt-5 pb-3 flex items-center justify-between border-b border-slate-800">
+                <div class="flex items-center gap-x-3">
+                    <span id="modal-flag" class="text-3xl"></span>
+                    <div>
+                        <div id="modal-pair-name" class="font-semibold text-xl tracking-tight"></div>
+                        <div id="modal-pair-id" class="text-emerald-400 font-mono text-xs"></div>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <div id="modal-current-rate" class="font-mono text-2xl font-semibold rate-value"></div>
+                    <div id="modal-change" class="text-xs font-medium"></div>
+                </div>
+                <button onclick="closeModal()" class="text-slate-400 hover:text-white p-1.5">
+                    <i class="fa-solid fa-times"></i>
+                </button>
+            </div>
+
+            <div class="p-5 grid lg:grid-cols-5 gap-4">
+                <div class="lg:col-span-3">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="font-semibold text-xs">Price Action</div>
+                        <div class="flex text-[10px] rounded-lg overflow-hidden border border-slate-700">
+                            <button onclick="changeTimeframe(1)" id="tf-1d" class="px-2.5 py-1 bg-emerald-600 text-white">1D</button>
+                            <button onclick="changeTimeframe(7)" id="tf-7d" class="px-2.5 py-1 hover:bg-slate-800">7D</button>
+                            <button onclick="changeTimeframe(30)" id="tf-30d" class="px-2.5 py-1 hover:bg-slate-800">30D</button>
+                        </div>
+                    </div>
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-2">
+                        <canvas id="modal-chart" height="100"></canvas>
+                    </div>
+                </div>
+                <div class="lg:col-span-2 space-y-3">
+                    <div>
+                        <div class="text-[10px] font-medium text-slate-400 mb-1.5">FUNDAMENTALS</div>
+                        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2 text-xs">
+                            <div class="flex justify-between"><span class="text-slate-400">Base Policy</span><span id="modal-base-rate" class="font-mono font-semibold"></span></div>
+                            <div class="flex justify-between"><span class="text-slate-400">Quote Policy</span><span id="modal-quote-rate" class="font-mono font-semibold"></span></div>
+                            <div class="flex justify-between"><span class="text-slate-400">Rate Diff</span><span id="modal-rate-diff" class="font-mono font-semibold"></span></div>
+                            <div class="flex justify-between pt-1 border-t border-slate-700"><span class="text-slate-400 text-[10px]">Bias</span><span id="modal-backdrop" class="text-[10px] px-1.5 py-0.5 bg-slate-800 rounded font-medium"></span></div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-1.5 text-center text-[10px]">
+                        <div class="bg-slate-950 border border-slate-800 rounded-lg py-1.5">
+                            <div class="text-emerald-400">High</div>
+                            <div id="modal-high" class="font-mono font-semibold"></div>
+                        </div>
+                        <div class="bg-slate-950 border border-slate-800 rounded-lg py-1.5">
+                            <div class="text-rose-400">Low</div>
+                            <div id="modal-low" class="font-mono font-semibold"></div>
+                        </div>
+                        <div class="bg-slate-950 border border-slate-800 rounded-lg py-1.5">
+                            <div class="text-slate-400">Vol</div>
+                            <div id="modal-vol" class="font-mono font-semibold"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-5 pb-5">
+                <div class="recommendation-box rounded-xl p-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <div>
+                            <span class="font-semibold text-emerald-400 text-xs">AI RECOMMENDATION</span>
+                            <span id="modal-signal-text" class="ml-2 font-bold text-lg"></span>
+                        </div>
+                        <div id="modal-confidence" class="font-mono text-[10px] bg-emerald-900/50 text-emerald-300 px-2.5 py-0.5 rounded-full"></div>
+                    </div>
+                    <div id="modal-reasons" class="space-y-1 text-xs text-slate-200 mb-3"></div>
+                    <div class="flex gap-x-2">
+                        <button onclick="tradeFromModal()" class="flex-1 h-9 bg-white text-emerald-950 hover:bg-emerald-100 font-semibold rounded-xl text-xs flex items-center justify-center gap-x-1.5">
+                            <i class="fa-solid fa-chart-line"></i> Simulate Trade
+                        </button>
+                        <button onclick="closeModal()" class="px-4 h-9 border border-slate-600 hover:bg-slate-800 rounded-xl text-xs font-medium">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== PAIRS DATA ====================
+        // Focus pairs requested by user
+        const pairs = {
+            'USDCNY': {
+                id: 'USDCNY', name: 'USD / CNY', flag: '🇺🇸🇨🇳',
+                base: 'USD', quote: 'CNY',
+                rate: 7.1850, change24h: 0.22,
+                basePolicy: 3.75, quotePolicy: 3.00,
+                bias: 'neutral', digits: 4,
+                note: 'Onshore yuan'
+            },
+            'USDBRL': {
+                id: 'USDBRL', name: 'USD / BRL', flag: '🇺🇸🇧🇷',
+                base: 'USD', quote: 'BRL',
+                rate: 5.4820, change24h: -0.65,
+                basePolicy: 3.75, quotePolicy: 14.25,
+                bias: 'bearish', digits: 4,
+                note: 'High carry (BRL)'
+            },
+            'USDCOP': {
+                id: 'USDCOP', name: 'USD / COP', flag: '🇺🇸🇨🇴',
+                base: 'USD', quote: 'COP',
+                rate: 4125.50, change24h: 0.85,
+                basePolicy: 3.75, quotePolicy: 11.25,
+                bias: 'bullish', digits: 2,
+                note: 'Colombian peso'
+            },
+            'USDHKD': {
+                id: 'USDHKD', name: 'USD / HKD', flag: '🇺🇸🇭🇰',
+                base: 'USD', quote: 'HKD',
+                rate: 7.8125, change24h: -0.05,
+                basePolicy: 3.75, quotePolicy: 4.00,
+                bias: 'neutral', digits: 4,
+                note: 'Pegged band'
+            },
+            'MXNJPY': {
+                id: 'MXNJPY', name: 'MXN / JPY', flag: '🇲🇽🇯🇵',
+                base: 'MXN', quote: 'JPY',
+                rate: 9.1850, change24h: 0.42,
+                basePolicy: 6.50, quotePolicy: 1.00,
+                bias: 'bullish', digits: 4,
+                note: 'EM vs safe-haven'
+            },
+            'GBPZAR': {
+                id: 'GBPZAR', name: 'GBP / ZAR', flag: '🇬🇧🇿🇦',
+                base: 'GBP', quote: 'ZAR',
+                rate: 23.1850, change24h: -0.95,
+                basePolicy: 3.75, quotePolicy: 7.00,
+                bias: 'bearish', digits: 4,
+                note: 'High yield ZAR'
+            },
+            'GBPSGD': {
+                id: 'GBPSGD', name: 'GBP / SGD', flag: '🇬🇧🇸🇬',
+                base: 'GBP', quote: 'SGD',
+                rate: 1.7125, change24h: 0.18,
+                basePolicy: 3.75, quotePolicy: 2.75,
+                bias: 'neutral', digits: 4,
+                note: 'Asia cross'
+            },
+            'AUDDKK': {
+                id: 'AUDDKK', name: 'AUD / DKK', flag: '🇦🇺🇩🇰',
+                base: 'AUD', quote: 'DKK',
+                rate: 4.4850, change24h: 0.35,
+                basePolicy: 4.35, quotePolicy: 2.50,
+                bias: 'bullish', digits: 4,
+                note: 'Commodity vs Europe'
+            },
+            'AUDHUF': {
+                id: 'AUDHUF', name: 'AUD / HUF', flag: '🇦🇺🇭🇺',
+                base: 'AUD', quote: 'HUF',
+                rate: 238.50, change24h: -0.55,
+                basePolicy: 4.35, quotePolicy: 6.00,
+                bias: 'bearish', digits: 2,
+                note: 'CE3 exposure'
+            },
+            'USDCAD': {
+                id: 'USDCAD', name: 'USD / CAD', flag: '🇺🇸🇨🇦',
+                base: 'USD', quote: 'CAD',
+                rate: 1.3685, change24h: -0.22,
+                basePolicy: 3.75, quotePolicy: 2.25,
+                bias: 'neutral', digits: 4,
+                note: 'Oil-sensitive'
+            },
+            'USDCNH': {
+                id: 'USDCNH', name: 'USD / CNH', flag: '🇺🇸🇨🇳',
+                base: 'USD', quote: 'CNH',
+                rate: 7.1920, change24h: 0.28,
+                basePolicy: 3.75, quotePolicy: 3.00,
+                bias: 'neutral', digits: 4,
+                note: 'Offshore yuan'
+            },
+            'USDJPY': {
+                id: 'USDJPY', name: 'USD / JPY', flag: '🇺🇸🇯🇵',
+                base: 'USD', quote: 'JPY',
+                rate: 157.85, change24h: 0.48,
+                basePolicy: 3.75, quotePolicy: 1.00,
+                bias: 'bullish', digits: 2,
+                note: 'Classic carry'
+            }
+        };
+
+        let currentModalPair = null;
+        let modalChart = null;
+        let modalTimeframe = 7;
+        let liveUpdateInterval = null;
+        let positions = [];
+        let currentPairId = 'USDJPY';
+        let currentPrice = 157.85;
+        let priceUpdateInterval = null;
+
+        // ==================== UTILS ====================
+        function formatRate(rate, digits) {
+            return rate.toFixed(digits || 4);
+        }
+
+        function formatChange(change) {
+            return (change >= 0 ? '+' : '') + change.toFixed(2) + '%';
+        }
+
+        function getSignalFromScore(score) {
+            if (score >= 55) return { text: 'STRONG BUY', color: 'bg-emerald-500 text-white', type: 'strong-buy' };
+            if (score >= 20) return { text: 'BUY', color: 'bg-emerald-600 text-white', type: 'buy' };
+            if (score >= -20) return { text: 'HOLD', color: 'bg-slate-600 text-white', type: 'hold' };
+            if (score >= -50) return { text: 'SELL', color: 'bg-rose-600 text-white', type: 'sell' };
+            return { text: 'STRONG SELL', color: 'bg-rose-700 text-white', type: 'strong-sell' };
+        }
+
+        function calculateScore(p) {
+            let score = 0;
+            // Rate differential (base - quote). Positive = base has higher yield → pressure on base (or depends on quoting)
+            // For most USD pairs (USD/XXX) higher XXX rate supports XXX (lower USD/XXX)
+            const rateDiff = p.basePolicy - p.quotePolicy;
+            // Simplified: higher yield currency tends to strengthen
+            if (p.base === 'USD') {
+                // For USD/XXX, if quote has higher rate, score negative for the pair (USD weakens)
+                score -= rateDiff * 6;
+            } else {
+                score += rateDiff * 5;
+            }
+            score += p.change24h * 10;
+            if (p.bias === 'bullish') score += 15;
+            if (p.bias === 'bearish') score -= 15;
+            // EM risk
+            if (['BRL','COP','ZAR','HUF','MXN'].includes(p.quote) || ['MXN','BRL','COP'].includes(p.base)) score -= 8;
+            return Math.max(-100, Math.min(100, Math.round(score)));
+        }
+
+        function generateReasons(p, score) {
+            const reasons = [];
+            const rateDiff = p.basePolicy - p.quotePolicy;
+            if (Math.abs(rateDiff) > 1.5) {
+                reasons.push(`Rate differential ${rateDiff > 0 ? 'favours ' + p.base : 'favours ' + p.quote} (${p.basePolicy}% vs ${p.quotePolicy}%)`);
+            }
+            if (p.change24h > 0.3) reasons.push(`Positive momentum: ${formatChange(p.change24h)} over 24h`);
+            else if (p.change24h < -0.3) reasons.push(`Negative momentum: ${formatChange(p.change24h)} today`);
+            if (p.note) reasons.push(p.note);
+            if (score > 30) reasons.push('Model leans long on dips');
+            else if (score < -30) reasons.push('Model prefers short bias or caution');
+            else reasons.push('Mixed signals — wait for clearer direction');
+            return reasons.slice(0, 4);
+        }
+
+        // ==================== RENDER ====================
+        function renderPairCards() {
+            const container = document.getElementById('pair-cards');
+            container.innerHTML = '';
+            Object.values(pairs).forEach(p => {
+                const score = calculateScore(p);
+                const signal = getSignalFromScore(score);
+                const html = `
+                    <div class="finance-card bg-slate-900 border border-slate-800 rounded-2xl p-4 cursor-pointer hover:border-emerald-800/60" onclick="openDeepDive('${p.id}')">
+                        <div class="flex justify-between items-start mb-3">
+                            <div class="flex items-center gap-x-2">
+                                <span class="text-xl">${p.flag}</span>
+                                <div>
+                                    <div class="font-semibold text-sm">${p.id}</div>
+                                    <div class="text-[10px] text-slate-400">${p.name}</div>
+                                </div>
+                            </div>
+                            <div class="${signal.color} signal-badge rounded-full">${signal.text}</div>
+                        </div>
+                        <div class="flex items-baseline justify-between">
+                            <div class="font-mono text-2xl font-semibold tracking-tighter rate-value">${formatRate(p.rate, p.digits)}</div>
+                            <div class="text-right">
+                                <div class="font-medium text-xs ${p.change24h >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${formatChange(p.change24h)}</div>
+                                <div class="text-[10px] text-slate-500">24h</div>
+                            </div>
+                        </div>
+                        <div class="mt-3 pt-2.5 border-t border-slate-800 flex justify-between text-[10px]">
+                            <span class="text-slate-400">${p.basePolicy}% / ${p.quotePolicy}%</span>
+                            <span class="text-emerald-400 font-medium">Deep dive →</span>
+                        </div>
+                    </div>`;
+                container.insertAdjacentHTML('beforeend', html);
+            });
+        }
+
+        function renderTopSignals() {
+            const container = document.getElementById('top-signals');
+            container.innerHTML = '';
+            const sorted = Object.values(pairs)
+                .map(p => ({...p, score: calculateScore(p)}))
+                .sort((a,b) => b.score - a.score)
+                .slice(0, 4);
+            sorted.forEach(p => {
+                const signal = getSignalFromScore(p.score);
+                const el = document.createElement('div');
+                el.className = 'bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 flex items-center justify-between cursor-pointer hover:border-emerald-800';
+                el.innerHTML = `
+                    <div class="flex items-center gap-x-2">
+                        <span class="text-base">${p.flag}</span>
+                        <span class="font-semibold text-xs">${p.id}</span>
+                    </div>
+                    <div class="${signal.color} signal-badge rounded-full text-[9px]">${signal.text}</div>`;
+                el.onclick = () => openDeepDive(p.id);
+                container.appendChild(el);
+            });
+        }
+
+        // ==================== MODAL ====================
+        function generateHistoricalData(p, days) {
+            const data = [];
+            let price = p.rate * (0.988 + Math.random() * 0.024);
+            const vol = (p.digits <= 2 ? 0.008 : 0.004);
+            const now = new Date();
+            for (let i = days; i >= 0; i--) {
+                const d = new Date(now);
+                d.setDate(d.getDate() - i);
+                let trend = 0;
+                if (p.bias === 'bullish') trend = 0.0012;
+                if (p.bias === 'bearish') trend = -0.001;
+                price = price * (1 + (Math.random() - 0.48) * vol + trend);
+                data.push({ date: d.toISOString().slice(5,10), price: parseFloat(price.toFixed(p.digits)) });
+            }
+            data[data.length-1].price = p.rate;
+            return data;
+        }
+
+        function renderModalChart(p, days) {
+            const ctx = document.getElementById('modal-chart');
+            if (modalChart) modalChart.destroy();
+            const hist = generateHistoricalData(p, days);
+            modalChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: hist.map(d => d.date),
+                    datasets: [{
+                        data: hist.map(d => d.price),
+                        borderColor: '#10b981',
+                        borderWidth: 2,
+                        tension: 0.35,
+                        fill: true,
+                        backgroundColor: 'rgba(16,185,129,0.07)',
+                        pointRadius: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { color: '#1e293b' }, ticks: { color: '#64748b', font: { size: 9 } } },
+                        y: { grid: { color: '#1e293b' }, ticks: { color: '#64748b', font: { size: 9 }, callback: v => v.toFixed(p.digits > 2 ? 3 : 1) } }
+                    }
+                }
+            });
+        }
+
+        function changeTimeframe(days) {
+            ['1d','7d','30d'].forEach(tf => {
+                const b = document.getElementById('tf-' + tf);
+                if (b) { b.classList.remove('bg-emerald-600','text-white'); b.classList.add('hover:bg-slate-800'); }
+            });
+            const active = document.getElementById('tf-' + (days===1?'1d':days===7?'7d':'30d'));
+            if (active) { active.classList.add('bg-emerald-600','text-white'); active.classList.remove('hover:bg-slate-800'); }
+            modalTimeframe = days;
+            if (currentModalPair) renderModalChart(pairs[currentModalPair], days);
+        }
+
+        function openDeepDive(id) {
+            currentModalPair = id;
+            const p = pairs[id];
+            if (!p) return;
+            const score = calculateScore(p);
+            const signal = getSignalFromScore(score);
+            const reasons = generateReasons(p, score);
+
+            document.getElementById('modal-flag').textContent = p.flag;
+            document.getElementById('modal-pair-name').textContent = p.name;
+            document.getElementById('modal-pair-id').textContent = p.id + ' • ' + (p.note || '');
+            document.getElementById('modal-current-rate').textContent = formatRate(p.rate, p.digits);
+            const ch = document.getElementById('modal-change');
+            ch.textContent = formatChange(p.change24h);
+            ch.className = `text-xs font-medium ${p.change24h >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+
+            document.getElementById('modal-base-rate').textContent = p.basePolicy + '%';
+            document.getElementById('modal-quote-rate').textContent = p.quotePolicy + '%';
+            const diff = (p.basePolicy - p.quotePolicy).toFixed(2);
+            const diffEl = document.getElementById('modal-rate-diff');
+            diffEl.textContent = (diff > 0 ? '+' : '') + diff + '%';
+            diffEl.className = `font-mono font-semibold ${diff > 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+            document.getElementById('modal-backdrop').textContent = p.bias.charAt(0).toUpperCase() + p.bias.slice(1);
+
+            document.getElementById('modal-high').textContent = formatRate(p.rate * 1.008, p.digits);
+            document.getElementById('modal-low').textContent = formatRate(p.rate * 0.992, p.digits);
+            document.getElementById('modal-vol').textContent = (0.4 + Math.random()*0.9).toFixed(1) + '%';
+
+            document.getElementById('modal-signal-text').textContent = signal.text;
+            document.getElementById('modal-signal-text').className = `ml-2 font-bold text-lg ${signal.type.includes('buy') ? 'text-emerald-400' : signal.type.includes('sell') ? 'text-rose-400' : 'text-slate-300'}`;
+            document.getElementById('modal-confidence').textContent = Math.abs(score) + '% conf';
+            document.getElementById('modal-reasons').innerHTML = reasons.map(r => `<div class="analysis-bullet">${r}</div>`).join('');
+
+            document.getElementById('deep-dive-modal').classList.remove('hidden');
+            document.getElementById('deep-dive-modal').classList.add('flex');
+
+            setTimeout(() => {
+                renderModalChart(p, modalTimeframe);
+                if (liveUpdateInterval) clearInterval(liveUpdateInterval);
+                liveUpdateInterval = setInterval(() => {
+                    if (!currentModalPair || document.getElementById('deep-dive-modal').classList.contains('hidden')) {
+                        clearInterval(liveUpdateInterval); return;
+                    }
+                    const curr = pairs[currentModalPair];
+                    const move = (Math.random() - 0.48) * (curr.digits <= 2 ? 0.012 : 0.0025);
+                    curr.rate = parseFloat((curr.rate * (1 + move)).toFixed(curr.digits));
+                    document.getElementById('modal-current-rate').textContent = formatRate(curr.rate, curr.digits);
+                    if (modalChart) {
+                        const ds = modalChart.data.datasets[0];
+                        ds.data[ds.data.length-1] = curr.rate;
+                        modalChart.update('none');
+                    }
+                }, 2500);
+            }, 150);
+        }
+
+        function closeModal() {
+            document.getElementById('deep-dive-modal').classList.add('hidden');
+            document.getElementById('deep-dive-modal').classList.remove('flex');
+            if (liveUpdateInterval) { clearInterval(liveUpdateInterval); liveUpdateInterval = null; }
+            if (modalChart) { modalChart.destroy(); modalChart = null; }
+            updateAllDisplays();
+            currentModalPair = null;
+        }
+
+        function tradeFromModal() {
+            if (!currentModalPair) return;
+            closeModal();
+            document.getElementById('simulator').scrollIntoView({ behavior: 'smooth' });
+            setTimeout(() => {
+                const select = document.getElementById('pair-select');
+                select.value = currentModalPair;
+                selectPair();
+            }, 500);
+        }
+
+        // ==================== SIMULATOR ====================
+        function populatePairSelect() {
+            const select = document.getElementById('pair-select');
+            select.innerHTML = '';
+            Object.values(pairs).forEach(p => {
+                const opt = document.createElement('option');
+                opt.value = p.id;
+                opt.textContent = `${p.id} — ${p.name}`;
+                select.appendChild(opt);
+            });
+            select.value = 'USDJPY';
+        }
+
+        function selectPair() {
+            currentPairId = document.getElementById('pair-select').value;
+            const p = pairs[currentPairId];
+            if (p) {
+                currentPrice = p.rate;
+                document.getElementById('sim-pair-name').textContent = p.name;
+                updateSimulatorPrice(true);
+                updateAISignal();
+            }
+        }
+
+        function updateSimulatorPrice(initial = false) {
+            const p = pairs[currentPairId];
+            if (!p) return;
+            document.getElementById('sim-current-price').textContent = formatRate(currentPrice, p.digits);
+            const chg = (Math.random() * 0.8 - 0.3).toFixed(2);
+            const pos = parseFloat(chg) >= 0;
+            document.getElementById('sim-price-change').innerHTML = `
+                <i class="fa-solid fa-arrow-${pos ? 'up' : 'down'} text-[10px]"></i> 
+                <span>${pos ? '+' : ''}${chg}%</span>`;
+            document.getElementById('sim-price-change').className = `text-xs font-medium flex items-center justify-end gap-x-1 ${pos ? 'text-emerald-400' : 'text-rose-400'}`;
+            if (!initial) p.rate = currentPrice;
+        }
+
+        function updateLeverageLabel() {
+            document.getElementById('leverage-value').textContent = document.getElementById('leverage-slider').value + 'x';
+        }
+
+        function updateAISignal() {
+            const p = pairs[currentPairId];
+            if (!p) return;
+            const score = calculateScore(p);
+            const signal = getSignalFromScore(score);
+            document.getElementById('signal-pair').textContent = p.id;
+            document.getElementById('signal-badge').textContent = signal.text;
+            document.getElementById('signal-badge').className = `px-3 py-0.5 text-[10px] font-bold rounded-full ${signal.color}`;
+            document.getElementById('signal-bias').textContent = p.bias.charAt(0).toUpperCase() + p.bias.slice(1);
+            document.getElementById('signal-entry').textContent = formatRate(currentPrice * (signal.type.includes('buy') ? 0.997 : 1.003), p.digits);
+            document.getElementById('signal-levels').textContent = `S ${formatRate(currentPrice*0.985, p.digits)} • R ${formatRate(currentPrice*1.012, p.digits)}`;
+            document.getElementById('signal-reason').textContent = generateReasons(p, score)[0] || '';
+        }
+
+        function executeTrade(side) {
+            const amount = parseFloat(document.getElementById('trade-amount').value) || 10000;
+            const leverage = parseFloat(document.getElementById('leverage-slider').value) || 1;
+            const p = pairs[currentPairId];
+            positions.push({
+                id: Date.now(),
+                pair: currentPairId,
+                name: p.name,
+                side: side.toUpperCase(),
+                entry: currentPrice,
+                amount, leverage,
+                digits: p.digits
+            });
+            renderPositions();
+            showToast(`${side.toUpperCase()} ${currentPairId} @ ${formatRate(currentPrice, p.digits)}`, 'success');
+        }
+
+        function renderPositions() {
+            const tbody = document.getElementById('positions-body');
+            const noPos = document.getElementById('no-positions');
+            tbody.innerHTML = '';
+            if (positions.length === 0) { noPos.style.display = 'block'; return; }
+            noPos.style.display = 'none';
+            positions.forEach((pos, i) => {
+                const p = pairs[pos.pair];
+                const curr = p ? p.rate : currentPrice;
+                const diff = curr - pos.entry;
+                const dir = pos.side === 'BUY' ? 1 : -1;
+                const pnl = (diff * dir / pos.entry) * 100 * pos.leverage;
+                const color = pnl >= 0 ? 'text-emerald-400' : 'text-rose-400';
+                tbody.insertAdjacentHTML('beforeend', `
+                    <tr class="border-b border-slate-800">
+                        <td class="py-2 font-medium">${pos.pair}</td>
+                        <td class="py-2 ${pos.side==='BUY'?'text-emerald-400':'text-rose-400'} font-semibold">${pos.side}</td>
+                        <td class="py-2 text-right font-mono">${formatRate(pos.entry, pos.digits)}</td>
+                        <td class="py-2 text-right font-mono">${formatRate(curr, pos.digits)}</td>
+                        <td class="py-2 text-right font-semibold ${color}">${pnl>=0?'+':''}${pnl.toFixed(1)}%</td>
+                        <td class="py-2 text-right"><button onclick="closePosition(${i})" class="text-rose-400 text-xs">×</button></td>
+                    </tr>`);
+            });
+        }
+
+        function closePosition(i) {
+            positions.splice(i, 1);
+            renderPositions();
+            showToast('Position closed', 'info');
+        }
+
+        function closeAllPositions() {
+            positions = [];
+            renderPositions();
+            showToast('All positions closed', 'info');
+        }
+
+        function startPriceSimulation() {
+            if (priceUpdateInterval) clearInterval(priceUpdateInterval);
+            priceUpdateInterval = setInterval(() => {
+                const p = pairs[currentPairId];
+                if (!p) return;
+                const move = (Math.random() - 0.485) * (p.digits <= 2 ? 0.025 : 0.002);
+                currentPrice = parseFloat((currentPrice * (1 + move)).toFixed(p.digits));
+                p.rate = currentPrice;
+                updateSimulatorPrice();
+                if (Math.random() < 0.3) updateAISignal();
+                if (Math.random() < 0.15) updateAllDisplays();
+            }, 2800);
+        }
+
+        // ==================== HELPERS ====================
+        function updateAllDisplays() {
+            renderPairCards();
+            renderTopSignals();
+        }
+
+        async function refreshAllData() {
+            // Simulate small random walks
+            Object.values(pairs).forEach(p => {
+                p.change24h = parseFloat((p.change24h + (Math.random()*0.5 - 0.25)).toFixed(2));
+                p.change24h = Math.max(-3.5, Math.min(3.5, p.change24h));
+                const move = (Math.random() - 0.5) * 0.003;
+                p.rate = parseFloat((p.rate * (1 + move)).toFixed(p.digits));
+            });
+            document.getElementById('last-updated').textContent = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+            updateAllDisplays();
+            if (pairs[currentPairId]) {
+                currentPrice = pairs[currentPairId].rate;
+                updateSimulatorPrice(true);
+            }
+            showToast('Rates refreshed', 'info');
+        }
+
+        function showToast(msg, type='success') {
+            const t = document.createElement('div');
+            t.className = `fixed bottom-4 right-4 z-[70] px-4 py-2.5 rounded-xl text-xs font-medium shadow-lg ${type==='success'?'bg-emerald-600':'bg-slate-700'} text-white`;
+            t.textContent = msg;
+            document.body.appendChild(t);
+            setTimeout(() => { t.style.opacity='0'; setTimeout(()=>t.remove(),200); }, 2200);
+        }
+
+        // ==================== INIT ====================
+        function init() {
+            populatePairSelect();
+            selectPair();
+            updateAllDisplays();
+            startPriceSimulation();
+            document.getElementById('last-updated').textContent = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+            // Background drift
+            setInterval(() => {
+                Object.values(pairs).forEach(p => {
+                    const m = (Math.random()-0.5)*0.0015;
+                    p.rate = parseFloat((p.rate*(1+m)).toFixed(p.digits));
+                });
+                if (document.getElementById('deep-dive-modal').classList.contains('hidden')) updateAllDisplays();
+            }, 28000);
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
